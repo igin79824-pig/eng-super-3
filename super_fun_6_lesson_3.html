@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Fun 5 — Lesson 3: How's the Weather? 互動式英語學習中心</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    background-color: #f0f9ff;
+    color: #0f172a;
+  }
+  .tab-transition {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.6); }
+    70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+  }
+  .recording-pulse {
+    animation: pulse-ring 1.5s infinite;
+  }
+</style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- 頂部天氣主題橫幅 Header -->
+  <header class="bg-gradient-to-r from-sky-500 via-cyan-500 to-teal-500 text-white shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-6 sm:py-8 text-center">
+      <div class="inline-flex flex-wrap justify-center items-center gap-2 bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold mb-2.5 tracking-wide">
+        <span>🎤 AI 語音口說檢核</span>
+        <span>•</span>
+        <span>⚡ 每題點選即刻批改</span>
+        <span>•</span>
+        <span>Super Fun 5</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight mb-2">
+        🌤️ Lesson 3: How's the Weather?
+      </h1>
+      <p class="text-sky-50 text-sm sm:text-base max-w-2xl mx-auto">
+        全方位互動英語學習中心 — 結合美式語音朗讀、麥克風口說即時辨識、精熟聽力測驗、氣象圖表閱讀與情境克漏字
+      </p>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+
+    <!-- 1. 個人學習進度紀錄儀表板 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-sky-100 p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📊</span>
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">個人學習進度紀錄</h2>
+            <p class="text-xs text-slate-500">即時同步儲存於您的瀏覽器 (Key: sf5_l3_interactive_progress)</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportProgress()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 text-sm font-semibold tab-transition">
+            <span>📥</span> 匯出學習紀錄 (.txt)
+          </button>
+          <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 text-sm font-semibold tab-transition">
+            <span>🗑️</span> 清除紀錄
+          </button>
+        </div>
+      </div>
+
+      <div id="progressGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-4">
+        <!-- 由 JS 動態渲染 5 項進度卡片 -->
+      </div>
+    </section>
+
+    <!-- 導覽分頁列 Tabs -->
+    <nav class="flex overflow-x-auto pb-1 gap-2 no-scrollbar" aria-label="學習模組切換">
+      <button onclick="switchTab('phrases', this)" class="tab-btn active flex-1 min-w-[145px] py-3 px-4 rounded-xl font-bold text-sm sm:text-base border-2 border-sky-600 bg-sky-600 text-white shadow-sm tab-transition">
+        🎤 1. 短語與口說
+      </button>
+      <button onclick="switchTab('mastery', this)" class="tab-btn flex-1 min-w-[145px] py-3 px-4 rounded-xl font-bold text-sm sm:text-base border-2 border-slate-200 bg-white text-slate-700 hover:border-sky-400 hover:text-sky-700 tab-transition">
+        🎯 2. 精熟測驗
+      </button>
+      <button onclick="switchTab('listening', this)" class="tab-btn flex-1 min-w-[145px] py-3 px-4 rounded-xl font-bold text-sm sm:text-base border-2 border-slate-200 bg-white text-slate-700 hover:border-sky-400 hover:text-sky-700 tab-transition">
+        🎧 3. 聽力測驗
+      </button>
+      <button onclick="switchTab('reading', this)" class="tab-btn flex-1 min-w-[145px] py-3 px-4 rounded-xl font-bold text-sm sm:text-base border-2 border-slate-200 bg-white text-slate-700 hover:border-sky-400 hover:text-sky-700 tab-transition">
+        📖 4. 閱讀測驗
+      </button>
+      <button onclick="switchTab('cloze', this)" class="tab-btn flex-1 min-w-[145px] py-3 px-4 rounded-xl font-bold text-sm sm:text-base border-2 border-slate-200 bg-white text-slate-700 hover:border-sky-400 hover:text-sky-700 tab-transition">
+        💬 5. 情境克漏字
+      </button>
+    </nav>
+
+    <!-- 模組 1：短語與自然發音練習（語音朗讀 + 語音口說即時檢核） -->
+    <section id="sec-phrases" class="module-section bg-white rounded-2xl shadow-sm border border-sky-100 p-5 sm:p-7">
+      <div class="mb-5 pb-4 border-b border-slate-100">
+        <h2 class="text-xl sm:text-2xl font-bold text-sky-800 flex items-center gap-2">
+          <span>🎤</span> 短語與自然發音練習（語音朗讀 + 語音輸入即時檢核）
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1">
+          先點擊「🔊 正常語速」或「🐢 慢速朗讀」聆聽示範，再按下「🎤 口說語音檢核」對著麥克風唸出英文！準確率達 80% 以上即自動通過並標記熟練。
+        </p>
+        <div id="speechSupportNotice" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium">
+          ⚠️ 提醒：您目前的瀏覽器環境不支援麥克風語音辨識（或需透過 HTTPS 網址開啟），您仍可使用語音朗讀並點擊右側「⬜ 標記熟練」手動記錄進度。
+        </div>
+      </div>
+      <div id="phraseContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 模組 2：精熟測驗 (10 題，每題點選即刻批改) -->
+    <section id="sec-mastery" class="module-section hidden bg-white rounded-2xl shadow-sm border border-sky-100 p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-sky-800 flex items-center gap-2">
+            <span>🎯</span> 精熟測驗：自然發音與天氣文法（10 題）
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            ⚡ <strong>即時檢核模式</strong>：點選任一選項立即判定對錯、鎖定防洗分，並顯示詳細發音與文法解析！
+          </p>
+        </div>
+        <div class="flex items-center gap-3 self-start sm:self-center">
+          <div id="mastery-live-score" class="px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold text-sm sm:text-base">
+            目前得分：0 分 (0/10)
+          </div>
+          <button onclick="resetQuiz('mastery', masteryData)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm tab-transition">
+            🔄 重新練習
+          </button>
+        </div>
+      </div>
+      <div id="masteryQuestions" class="space-y-4"></div>
+    </section>
+
+    <!-- 模組 3：聽力測驗 (10 題，TTS 語音播放 + 即時檢核) -->
+    <section id="sec-listening" class="module-section hidden bg-white rounded-2xl shadow-sm border border-sky-100 p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-sky-800 flex items-center gap-2">
+            <span>🎧</span> 聽力測驗：單字辨音、問句回應與氣象播報（10 題）
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            請先點擊「🔊 播放題目語音」聆聽，點選答案後<strong>系統立即批改並顯示聽力原稿解析</strong>！
+          </p>
+        </div>
+        <div class="flex items-center gap-3 self-start sm:self-center">
+          <div id="listening-live-score" class="px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold text-sm sm:text-base">
+            目前得分：0 分 (0/10)
+          </div>
+          <button onclick="resetQuiz('listening', listeningData)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm tab-transition">
+            🔄 重新練習
+          </button>
+        </div>
+      </div>
+      <div id="listeningQuestions" class="space-y-4"></div>
+    </section>
+
+    <!-- 模組 4：閱讀測驗 (5 題，每題即時檢核) -->
+    <section id="sec-reading" class="module-section hidden bg-white rounded-2xl shadow-sm border border-sky-100 p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-sky-800 flex items-center gap-2">
+            <span>📖</span> 閱讀測驗：臺中市一週氣象預報（5 題）
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            閱讀氣象主播的播報稿並比對下方「一週天氣與氣溫圖表」，找出圖文關鍵細節！
+          </p>
+        </div>
+        <div class="flex items-center gap-3 self-start sm:self-center">
+          <div id="reading-live-score" class="px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold text-sm sm:text-base">
+            目前得分：0 分 (0/5)
+          </div>
+          <button onclick="resetQuiz('reading', readingData)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm tab-transition">
+            🔄 重新練習
+          </button>
+        </div>
+      </div>
+
+      <!-- 氣象播報短文區 -->
+      <div class="bg-amber-50/70 border-l-4 border-amber-400 rounded-xl p-5 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 px-2.5 py-1 rounded-md">
+            📺 TV Weather Report (氣象新聞播報稿)
+          </span>
+          <div class="flex gap-2">
+            <button onclick="speakText(readingPassageText, 0.95)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-2xs tab-transition">
+              <span>🔊</span> 正常語速 (0.95x)
+            </button>
+            <button onclick="speakText(readingPassageText, 0.68)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-2xs tab-transition">
+              <span>🐢</span> 慢速朗讀 (0.68x)
+            </button>
+          </div>
+        </div>
+        <p id="readingPassageDisplay" class="text-slate-800 text-base sm:text-lg leading-relaxed font-medium"></p>
+      </div>
+
+      <!-- Sun.~Sat. 一週天氣及氣溫圖表 -->
+      <div class="mb-6 overflow-x-auto">
+        <div class="text-sm font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+          <span>📅</span> Taichung City Weekly Weather Chart（臺中市一週天氣及氣溫圖表）
+        </div>
+        <table class="w-full min-w-[560px] border-collapse rounded-xl overflow-hidden shadow-sm border border-slate-200 text-center">
+          <thead>
+            <tr class="bg-sky-100/80 text-sky-950 text-sm sm:text-base">
+              <th class="p-3 border border-slate-200">Sun. (週日)</th>
+              <th class="p-3 border border-slate-200">Mon. (週一)</th>
+              <th class="p-3 border border-slate-200">Tue. (週二)</th>
+              <th class="p-3 border border-slate-200">Wed. (週三)</th>
+              <th class="p-3 border border-slate-200">Thur. (週四)</th>
+              <th class="p-3 border border-slate-200">Fri. (週五)</th>
+              <th class="p-3 border border-slate-200">Sat. (週六)</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white text-sm sm:text-base">
+            <tr>
+              <td class="p-3 border border-slate-200 hover:bg-slate-50"><div class="text-2xl mb-1">☀️</div><div class="text-slate-600 text-xs">晴天</div><div class="font-bold text-rose-600 mt-1">30°C</div></td>
+              <td class="p-3 border border-slate-200 hover:bg-slate-50"><div class="text-2xl mb-1">☁️</div><div class="text-slate-600 text-xs">多雲</div><div class="font-bold text-amber-600 mt-1">29°C</div></td>
+              <td class="p-3 border border-slate-200 hover:bg-slate-50"><div class="text-2xl mb-1">🌬️</div><div class="text-slate-600 text-xs">有風</div><div class="font-bold text-teal-600 mt-1">25°C</div></td>
+              <td class="p-3 border border-slate-200 hover:bg-slate-50"><div class="text-2xl mb-1">🌧️</div><div class="text-slate-600 text-xs">下雨</div><div class="font-bold text-sky-600 mt-1">23°C</div></td>
+              <td class="p-3 border border-slate-200 hover:bg-slate-50"><div class="text-2xl mb-1">🌧️</div><div class="text-slate-600 text-xs">下雨</div><div class="font-bold text-sky-600 mt-1">24°C</div></td>
+              <td class="p-3 border border-slate-200 hover:bg-slate-50"><div class="text-2xl mb-1">☁️</div><div class="text-slate-600 text-xs">多雲</div><div class="font-bold text-teal-600 mt-1">25°C</div></td>
+              <td class="p-3 border border-slate-200 hover:bg-slate-50"><div class="text-2xl mb-1">☀️</div><div class="text-slate-600 text-xs">晴天</div><div class="font-bold text-amber-600 mt-1">28°C</div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="readingQuestions" class="space-y-4"></div>
+    </section>
+
+    <!-- 模組 5：生活情境克漏字測驗 (6 格，每格選取即刻檢核) -->
+    <section id="sec-cloze" class="module-section hidden bg-white rounded-2xl shadow-sm border border-sky-100 p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-sky-800 flex items-center gap-2">
+            <span>💬</span> 生活情境克漏字：週末出遊天氣對話（6 格）
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            ⚡ <strong>每格立即檢核</strong>：從下拉選單選取答案後，該格立即變色判定對錯並於下方依序顯示解析！
+          </p>
+        </div>
+        <div class="flex items-center gap-3 self-start sm:self-center">
+          <div id="cloze-live-score" class="px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold text-sm sm:text-base">
+            目前得分：0 分 (0/6)
+          </div>
+          <button onclick="resetCloze()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm tab-transition">
+            🔄 重新練習
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-teal-50/60 border border-teal-200 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-teal-200/70">
+          <span class="text-sm font-bold text-teal-900">🗣️ 完整對話語音示範：</span>
+          <div class="flex gap-2">
+            <button onclick="speakClozeFull(0.95)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-2xs tab-transition">
+              <span>🔊</span> 正常語速 (0.95x)
+            </button>
+            <button onclick="speakClozeFull(0.68)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-2xs tab-transition">
+              <span>🐢</span> 慢速朗讀 (0.68x)
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-base sm:text-lg leading-loose text-slate-800">
+          <p><strong class="text-sky-700">Amy:</strong> Good morning, Leo! What day is today?</p>
+          <p>
+            <strong class="text-teal-700">Leo:</strong> It's 
+            <select id="cloze-0" onchange="checkClozeItem(0)" class="cloze-select mx-1 px-2.5 py-1 rounded-lg border-2 border-sky-400 bg-white text-sky-800 font-bold focus:outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="">(1) 請選擇</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="sunny">sunny</option>
+              <option value="cook">cook</option>
+            </select>. Let's go to the park!
+          </p>
+          <p>
+            <strong class="text-sky-700">Amy:</strong> Wait! 
+            <select id="cloze-1" onchange="checkClozeItem(1)" class="cloze-select mx-1 px-2.5 py-1 rounded-lg border-2 border-sky-400 bg-white text-sky-800 font-bold focus:outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="">(2) 請選擇</option>
+              <option value="What">What</option>
+              <option value="How's">How's</option>
+              <option value="Who's">Who's</option>
+            </select> the weather today?
+          </p>
+          <p>
+            <strong class="text-teal-700">Leo:</strong> Look outside! It's 
+            <select id="cloze-2" onchange="checkClozeItem(2)" class="cloze-select mx-1 px-2.5 py-1 rounded-lg border-2 border-sky-400 bg-white text-sky-800 font-bold focus:outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="">(3) 請選擇</option>
+              <option value="rainy">rainy</option>
+              <option value="thirty">thirty</option>
+              <option value="huge">huge</option>
+            </select> and cool. We can't play outside.
+          </p>
+          <p>
+            <strong class="text-sky-700">Amy:</strong> Is it 
+            <select id="cloze-3" onchange="checkClozeItem(3)" class="cloze-select mx-1 px-2.5 py-1 rounded-lg border-2 border-sky-400 bg-white text-sky-800 font-bold focus:outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="">(4) 請選擇</option>
+              <option value="cold">cold</option>
+              <option value="city">city</option>
+              <option value="gate">gate</option>
+            </select>?
+          </p>
+          <p>
+            <strong class="text-teal-700">Leo:</strong> No, it 
+            <select id="cloze-4" onchange="checkClozeItem(4)" class="cloze-select mx-1 px-2.5 py-1 rounded-lg border-2 border-sky-400 bg-white text-sky-800 font-bold focus:outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="">(5) 請選擇</option>
+              <option value="is">is</option>
+              <option value="isn't">isn't</option>
+              <option value="am">am</option>
+            </select>. It's just cool. Remember to 
+            <select id="cloze-5" onchange="checkClozeItem(5)" class="cloze-select mx-1 px-2.5 py-1 rounded-lg border-2 border-sky-400 bg-white text-sky-800 font-bold focus:outline-none focus:ring-2 focus:ring-sky-300">
+              <option value="">(6) 請選擇</option>
+              <option value="bring">bring</option>
+              <option value="come">come</option>
+              <option value="mute">mute</option>
+            </select> an umbrella with you!
+          </p>
+        </div>
+      </div>
+
+      <!-- 克漏字即時回饋解析清單 -->
+      <div id="clozeFeedbackList" class="mt-5 space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- 自訂通知提示框 (Toast Message Box，取代 alert) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2">
+    <span id="toastIcon">ℹ️</span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <!-- 自訂確認重設視窗 (Modal，取代 confirm) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h3 class="text-lg font-bold text-slate-800 mb-1">確定要清除所有學習紀錄嗎？</h3>
+      <p class="text-sm text-slate-600 mb-5">
+        清除後，您的「短語與發音熟練度」與「四大測驗最高分紀錄」將會歸零且無法復原。
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">
+          取消
+        </button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">
+          確定清除
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ==================== 1. 自訂通知與確認視窗工具 ====================
+let toastTimer = null;
+function showToast(msg, icon = "ℹ️") {
+  const box = document.getElementById("toastBox");
+  document.getElementById("toastMsg").textContent = msg;
+  document.getElementById("toastIcon").textContent = icon;
+  box.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    box.classList.add("hidden");
+  }, 3200);
+}
+
+function openResetModal() {
+  document.getElementById("resetModal").classList.remove("hidden");
+}
+
+function closeResetModal() {
+  document.getElementById("resetModal").classList.add("hidden");
+}
+
+// ==================== 2. 英語語音朗讀模組 (Web Speech TTS) ====================
+function speakText(text, rate = 0.95) {
+  if (!('speechSynthesis' in window)) {
+    showToast("您的瀏覽器不支援語音朗讀功能，建議使用 Chrome 或 Edge。", "⚠️");
+    return;
+  }
+  try {
+    // 若正在錄音中先停止辨識，避免自己錄到系統聲音
+    if (activeRecognition) {
+      activeRecognition.abort();
+      activeRecognition = null;
+    }
+    window.speechSynthesis.cancel();
+    const cleanSpeakText = text.replace(/\s*\/\s*/g, ", ");
+    const utter = new SpeechSynthesisUtterance(cleanSpeakText);
+    utter.lang = 'en-US';
+    utter.rate = rate;
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice =
+      voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) ||
+      voices.find(v => v.lang === 'en-US') ||
+      voices.find(v => v.lang.startsWith('en'));
+    if (enVoice) utter.voice = enVoice;
+    window.speechSynthesis.speak(utter);
+  } catch (err) {
+    showToast("語音播放發生錯誤，請再試一次。", "⚠️");
+  }
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+// ==================== 3. 口說語音辨識即時檢核模組 (SpeechRecognition) ====================
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRecognition = null;
+let recordingCardIdx = null;
+
+// 文字正規化與縮寫展開（提升小學生口說比對容錯率）
+function normalizeEnglishText(str) {
+  let s = str.toLowerCase();
+  // 展開常見英文縮寫
+  const contractions = [
+    [/\bhow's\b/g, "how is"],
+    [/\bit's\b/g, "it is"],
+    [/\bisn't\b/g, "is not"],
+    [/\bcan't\b/g, "cannot"],
+    [/\bdon't\b/g, "do not"],
+    [/\bwhat's\b/g, "what is"]
+  ];
+  contractions.forEach(([regex, rep]) => {
+    s = s.replace(regex, rep);
+  });
+  // 移除標點與斜線，保留英數字與空白
+  s = s.replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  return s;
+}
+
+// 計算目標詞彙重疊率（達 80% 以上即判定通過）
+function evaluateSpeechMatch(targetText, spokenText) {
+  const normTarget = normalizeEnglishText(targetText);
+  const normSpoken = normalizeEnglishText(spokenText);
+
+  if (!normSpoken) return { pass: false, ratio: 0 };
+  if (normTarget === normSpoken || normSpoken.includes(normTarget)) {
+    return { pass: true, ratio: 1 };
+  }
+
+  const targetWords = normTarget.split(" ").filter(Boolean);
+  const spokenWords = normSpoken.split(" ").filter(Boolean);
+
+  let matched = 0;
+  const spokenPool = [...spokenWords];
+  targetWords.forEach(tw => {
+    const foundIdx = spokenPool.indexOf(tw);
+    if (foundIdx !== -1) {
+      matched++;
+      spokenPool.splice(foundIdx, 1);
+    }
+  });
+
+  const ratio = targetWords.length > 0 ? matched / targetWords.length : 0;
+  return { pass: ratio >= 0.8, ratio };
+}
+
+function startSpeechCheck(idx) {
+  if (!SpeechRecognitionAPI) {
+    showToast("此瀏覽器不支援麥克風語音辨識，請改用 Chrome 或手動標記熟練。", "⚠️");
+    return;
+  }
+
+  // 若點擊同一張正在錄音的卡片，則停止錄音
+  if (activeRecognition && recordingCardIdx === idx) {
+    activeRecognition.stop();
+    return;
+  }
+
+  // 若有其他卡片正在錄音，先中止
+  if (activeRecognition) {
+    activeRecognition.abort();
+    activeRecognition = null;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const recognition = new SpeechRecognitionAPI();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 3;
+
+  activeRecognition = recognition;
+  recordingCardIdx = idx;
+
+  const btnEl = document.getElementById(`mic-btn-${idx}`);
+  const fbEl = document.getElementById(`speech-fb-${idx}`);
+
+  btnEl.classList.remove("bg-indigo-600", "hover:bg-indigo-700");
+  btnEl.classList.add("bg-rose-600", "recording-pulse");
+  btnEl.innerHTML = `<span>🎙️</span> 聆聽中...請說話`;
+
+  fbEl.classList.remove("hidden", "bg-emerald-100", "text-emerald-900", "border-emerald-200", "bg-amber-100", "text-amber-900", "border-amber-200", "bg-rose-100", "text-rose-900", "border-rose-200");
+  fbEl.classList.add("bg-sky-100", "text-sky-900", "border", "border-sky-200");
+  fbEl.innerHTML = `🎧 <strong>麥克風已開啟！</strong> 請大聲唸出：<span class="underline">${phrasesData[idx].en}</span>`;
+
+  recognition.onresult = (event) => {
+    // 檢查多個候選辨識結果，取最佳匹配
+    let bestTranscript = event.results[0][0].transcript;
+    let bestEval = evaluateSpeechMatch(phrasesData[idx].en, bestTranscript);
+
+    for (let i = 1; i < event.results[0].length; i++) {
+      const altText = event.results[0][i].transcript;
+      const altEval = evaluateSpeechMatch(phrasesData[idx].en, altText);
+      if (altEval.ratio > bestEval.ratio) {
+        bestTranscript = altText;
+        bestEval = altEval;
+      }
+    }
+
+    const accuracyPct = Math.round(bestEval.ratio * 100);
+    fbEl.classList.remove("bg-sky-100", "text-sky-900", "border-sky-200");
+
+    if (bestEval.pass) {
+      fbEl.classList.add("bg-emerald-100", "text-emerald-900", "border", "border-emerald-200");
+      fbEl.innerHTML = `✅ <strong>發音準確（吻合度 ${accuracyPct}%）！</strong><br>辨識結果：<em>"${bestTranscript}"</em> — 已自動標記為熟練！`;
+
+      // 自動勾選已熟練並更新進度
+      const p = loadProgress();
+      if (!p.phrasesPracticed.includes(idx)) {
+        p.phrasesPracticed.push(idx);
+        saveProgress(p);
+      }
+      showToast(`太棒了！發音準確（${accuracyPct}%），已自動標記熟練！`, "🌟");
+      // 延遲一點刷新卡片外框，保留當次語音辨識回饋訊息
+      setTimeout(() => {
+        markCardUIAsDone(idx);
+      }, 150);
+    } else {
+      fbEl.classList.add("bg-amber-100", "text-amber-900", "border", "border-amber-200");
+      fbEl.innerHTML = `💪 <strong>再試一次看看（吻合度 ${accuracyPct}%）！</strong><br>系統聽到的是：<em>"${bestTranscript}"</em><br><span class="text-xs">提示：可以先聽一次慢速朗讀，再清晰唸出每個單字喔！</span>`;
+    }
+  };
+
+  recognition.onerror = (event) => {
+    fbEl.classList.remove("bg-sky-100", "text-sky-900", "border-sky-200");
+    fbEl.classList.add("bg-rose-100", "text-rose-900", "border", "border-rose-200");
+    if (event.error === 'no-speech') {
+      fbEl.innerHTML = `🔇 <strong>沒有偵測到聲音喔！</strong> 請靠近麥克風再試一次。`;
+    } else if (event.error === 'not-allowed') {
+      fbEl.innerHTML = `🚫 <strong>麥克風權限被拒絕。</strong> 請在瀏覽器網址列允許麥克風存取，或使用「手動標記熟練」。`;
+    } else {
+      fbEl.innerHTML = `⚠️ <strong>語音辨識中斷（${event.error}）。</strong> 請再試一次或使用手動標記按鈕。`;
+    }
+  };
+
+  recognition.onend = () => {
+    resetMicButtonUI(idx);
+    activeRecognition = null;
+    recordingCardIdx = null;
+  };
+
+  try {
+    recognition.start();
+  } catch (e) {
+    resetMicButtonUI(idx);
+    showToast("無法啟動麥克風，請稍後再試。", "⚠️");
+  }
+}
+
+function resetMicButtonUI(idx) {
+  const btnEl = document.getElementById(`mic-btn-${idx}`);
+  if (!btnEl) return;
+  btnEl.classList.remove("bg-rose-600", "recording-pulse");
+  btnEl.classList.add("bg-indigo-600", "hover:bg-indigo-700");
+  btnEl.innerHTML = `<span>🎤</span> 口說語音檢核`;
+}
+
+function markCardUIAsDone(idx) {
+  const card = document.getElementById(`phrase-card-${idx}`);
+  const doneBtn = document.getElementById(`done-btn-${idx}`);
+  if (card) {
+    card.classList.remove("border-slate-200", "bg-slate-50/60", "hover:border-sky-300");
+    card.classList.add("border-emerald-400", "bg-emerald-50/40");
+  }
+  if (doneBtn) {
+    doneBtn.className = "ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border tab-transition bg-emerald-600 text-white border-emerald-600";
+    doneBtn.innerHTML = "✅ 已熟練";
+  }
+}
+
+// ==================== 4. 教材題庫資料 (完全依據 SF5 聽力卷_L3) ====================
+const phrasesData = [
+  { en: "How's the weather?", zh: "天氣如何？", tag: "核心問句" },
+  { en: "It's sunny and hot.", zh: "天氣晴朗又炎熱。", tag: "天氣描述" },
+  { en: "It's windy and cool.", zh: "天氣有風又涼爽。", tag: "天氣描述" },
+  { en: "It's cloudy and warm.", zh: "天氣多雲又溫暖。", tag: "天氣描述" },
+  { en: "It's rainy and cold.", zh: "天氣下雨又寒冷。", tag: "天氣描述" },
+  { en: "Is it cold? No, it isn't. It's cool.", zh: "天氣冷嗎？不，不冷。天氣很涼爽。", tag: "Yes/No 問答" },
+  { en: "How's the weather on Wednesday?", zh: "星期三的天氣如何？", tag: "星期與天氣" },
+  { en: "The sun will come back on Thursday.", zh: "太陽將在星期四露臉。", tag: "氣象播報" },
+  { en: "Remember to bring a hat with you.", zh: "記得隨身帶一頂帽子。", tag: "生活叮嚀" },
+  { en: "math / bath / thin / thirty / teeth", zh: "無聲 th /θ/ 發音字群（數學、洗澡、瘦的、三十、牙齒）", tag: "自然發音：無聲 th /θ/" },
+  { en: "that / music / mute / huge / gate", zh: "有聲 th /ð/（那個）與長母音 u_e / 硬音 g 字群", tag: "自然發音：u_e / 硬音 g" },
+  { en: "city / cent / giraffe / got / shot", zh: "軟音 c /s/（城市、一分錢）、軟音 g /dʒ/（長頸鹿）與字尾音辨析", tag: "自然發音：軟硬音 c/g" }
+];
+
+const masteryData = [
+  {
+    q: "1. 選出劃線部分發音與「math（數學）」相同的單字（無聲 th /θ/）：",
+    opts: ["that", "thin", "gate", "music"],
+    ans: 1,
+    exp: "math 與 thin 的 th 皆發無聲子音 /θ/；that 的 th 發有聲子音 /ð/。"
+  },
+  {
+    q: "2. 選出母音發音與「music（音樂）」相同的單字（長母音 u_e /ju/）：",
+    opts: ["hug", "gum", "mute", "got"],
+    ans: 2,
+    exp: "music 與 mute 中的 u 皆發長母音 /ju/；hug 與 gum 發短母音 /ʌ/。"
+  },
+  {
+    q: "3. 選出字首子音發 /s/ 音（軟音 c）的單字：",
+    opts: ["can't", "cold", "city", "cloudy"],
+    ans: 2,
+    exp: "字母 c 後面遇到 i, e, y 時發軟音 /s/，因此 city 讀作 /ˈsɪti/；can't, cold, cloudy 皆發硬音 /k/。"
+  },
+  {
+    q: "4. 選出字首子音發 /dʒ/ 音（軟音 g）的單字：",
+    opts: ["gate", "got", "gum", "giraffe"],
+    ans: 3,
+    exp: "字母 g 後面遇到 i, e, y 時常發軟音 /dʒ/，如 giraffe /dʒəˈræf/（長頸鹿）。"
+  },
+  {
+    q: "5. 選出與「bat（蝙蝠）」只有字尾發音不同、意思為「洗澡」的單字：",
+    opts: ["bath", "that", "math", "chat"],
+    ans: 0,
+    exp: "bat /bæt/ 字尾加上 h 變成 bath /bæθ/（洗澡）。"
+  },
+  {
+    q: "6. 下列哪一個天氣單字的意思是「涼爽的」？",
+    opts: ["cold", "cool", "warm", "hot"],
+    ans: 1,
+    exp: "cool 為「涼爽的」；cold 為「寒冷的」；warm 為「溫暖的」；hot 為「炎熱的」。"
+  },
+  {
+    q: "7. A: ________ the weather today?  B: It's sunny.",
+    opts: ["What's", "Who's", "How's", "Where's"],
+    ans: 2,
+    exp: "詢問天氣的標準句型為 How's the weather?（= What's the weather like?）。"
+  },
+  {
+    q: "8. A: Is it hot?  B: No, it isn't. It's ________.",
+    opts: ["Sunday", "cold", "a cook", "Wednesday"],
+    ans: 1,
+    exp: "問句詢問 Is it hot?（天氣熱嗎？），否定回答後應接另一個天氣形容詞 cold。"
+  },
+  {
+    q: "9. A: How's the weather ________ Wednesday?  B: It's windy.",
+    opts: ["in", "at", "on", "to"],
+    ans: 2,
+    exp: "在特定的「星期幾」前面，時間介系詞必須使用 on（on Wednesday）。"
+  },
+  {
+    q: "10. 外出遇到大太陽時，氣象主播提醒：Remember to ________ a hat with you.",
+    opts: ["bring", "rainy", "mute", "thirty"],
+    ans: 0,
+    exp: "Remember to + 原形動詞，bring a hat with you 意為「記得隨身帶一頂帽子」。"
+  }
+];
+
+const listeningData = [
+  {
+    q: "1. 仔細聽單字，選出你聽到的正確拼字：",
+    audio: "huge",
+    opts: ["hug", "huge", "got", "shot"],
+    ans: 1,
+    exp: "聽力稿單字為 huge /hjudʒ/（巨大的）。"
+  },
+  {
+    q: "2. 仔細聽單字，選出你聽到的正確拼字：",
+    audio: "thirty",
+    opts: ["thirsty", "thirty", "teeth", "thin"],
+    ans: 1,
+    exp: "聽力稿單字為 thirty /ˈθɜrti/（三十）。"
+  },
+  {
+    q: "3. 仔細聽天氣單字，選出對應的中文意思：",
+    audio: "windy",
+    opts: ["多雲的", "下雨的", "有風的", "晴朗的"],
+    ans: 2,
+    exp: "聽力稿單字為 windy（有風的）。"
+  },
+  {
+    q: "4. 仔細聽天氣單字，選出對應的單字：",
+    audio: "warm",
+    opts: ["windy", "warm", "rainy", "cold"],
+    ans: 1,
+    exp: "聽力稿單字為 warm（溫暖的）。"
+  },
+  {
+    q: "5. 仔細聽問句，選出最適當的回應句：",
+    audio: "How's the weather?",
+    opts: ["It's Sunday.", "It's cloudy.", "He's a cook."],
+    ans: 1,
+    exp: "聽力稿問句：How's the weather?（天氣如何？），應回答天氣狀況 It's cloudy.。"
+  },
+  {
+    q: "6. 仔細聽問句，選出最適當的回應句：",
+    audio: "Is it hot?",
+    opts: ["Yes, I am.", "No, it isn't. It's cool.", "It's Wednesday."],
+    ans: 1,
+    exp: "聽力稿問句：Is it hot?（天氣熱嗎？），應以 it 回答：No, it isn't. It's cool.。"
+  },
+  {
+    q: "7. 仔細聽問句，選出最適當的回應句：",
+    audio: "What day is today?",
+    opts: ["Yes, it is.", "It's sunny.", "It's Sunday."],
+    ans: 2,
+    exp: "聽力稿問句：What day is today?（今天星期幾？），應回答星期 It's Sunday.。"
+  },
+  {
+    q: "8. 仔細聽對話，選出對話中描述的天氣：",
+    audio: "How's the weather? It's windy and cool.",
+    opts: ["晴朗又炎熱", "有風又涼爽", "下雨又寒冷"],
+    ans: 1,
+    exp: "聽力稿對話提到 It's windy and cool.（有風又涼爽）。"
+  },
+  {
+    q: "9. 仔細聽對話，選出正確的天氣狀況：",
+    audio: "Is it sunny? No, it isn't. It's rainy.",
+    opts: ["It's sunny.", "It's cloudy.", "It's rainy."],
+    ans: 2,
+    exp: "聽力稿對話否認了晴天，並說明 It's rainy.（下雨天）。"
+  },
+  {
+    q: "10. 仔細聽這段臺中市氣象播報，哪一天的天氣是「多雲 (cloudy)」？",
+    audio: "Good evening. This is the weekly weather in Taichung City. It's hot on Sunday. But on Monday, it's cloudy.",
+    opts: ["Sunday (星期日)", "Monday (星期一)", "Wednesday (星期三)"],
+    ans: 1,
+    exp: "聽力稿播報明確指出：But on Monday, it's cloudy.（星期一是多雲的）。"
+  }
+];
+
+const readingPassageText = "Good evening. This is the weekly weather in Taichung City. It's hot on Sunday. But on Monday, it's cloudy. It's rainy on Wednesday. The sun will come back on Thursday. Remember to bring a hat with you.";
+
+const readingData = [
+  {
+    q: "1. Which city is this weather report about?（這則氣象報導是關於哪個城市？）",
+    opts: ["Taipei City", "Taichung City", "Tainan City"],
+    ans: 1,
+    exp: "播報稿第二句提到：This is the weekly weather in Taichung City.（這是臺中市的一週天氣預報）。"
+  },
+  {
+    q: "2. How's the weather on Sunday according to the report?（根據報導，星期日天氣如何？）",
+    opts: ["It's hot.", "It's rainy.", "It's cold."],
+    ans: 0,
+    exp: "播報稿第三句提到：It's hot on Sunday.（星期日天氣炎熱）。"
+  },
+  {
+    q: "3. Look at the weather chart and the report. Is the weather report right about Thursday?（比對氣象圖表與播報稿，主播對星期四的播報正確嗎？）",
+    opts: [
+      "Yes, it is sunny on Thursday.",
+      "No, the chart shows it's rainy (24°C) on Thursday, not sunny.",
+      "No, it's windy on Thursday."
+    ],
+    ans: 1,
+    exp: "主播說 The sun will come back on Thursday（星期四太陽會回來），但一週氣象圖表顯示 Thur. 仍是雨天（24°C），這正是圖文矛盾的關鍵細節！"
+  },
+  {
+    q: "4. What is the temperature (氣溫) on Wednesday?（星期三的氣溫是幾度？）",
+    opts: ["30°C", "25°C", "23°C"],
+    ans: 2,
+    exp: "由一週天氣及氣溫圖表可知，Wed.（星期三）為雨天，氣溫為 23°C。"
+  },
+  {
+    q: "5. What does the reporter tell people to bring?（氣象主播提醒大家記得帶什麼？）",
+    opts: ["A hat.", "A book.", "A bat."],
+    ans: 0,
+    exp: "播報稿最後一句提到：Remember to bring a hat with you.（記得隨身帶一頂帽子）。"
+  }
+];
+
+const clozeData = [
+  {
+    ans: "Wednesday",
+    exp: "第 (1) 格：Amy 問 What day is today?（今天星期幾？），應回答星期名稱 Wednesday（星期三）。"
+  },
+  {
+    ans: "How's",
+    exp: "第 (2) 格：詢問天氣狀況的標準疑問詞為 How's（How's the weather today?）。"
+  },
+  {
+    ans: "rainy",
+    exp: "第 (3) 格：後方提到 We can't play outside.（我們不能在外面玩），可知外面正在下雨（rainy）。"
+  },
+  {
+    ans: "cold",
+    exp: "第 (4) 格：Is it ______? 空格需填入天氣溫度形容詞 cold（寒冷的）。"
+  },
+  {
+    ans: "isn't",
+    exp: "第 (5) 格：以 Is it...? 開頭的否定簡答必須使用 No, it isn't.。"
+  },
+  {
+    ans: "bring",
+    exp: "第 (6) 格：Remember to + 原形動詞，bring an umbrella with you 意為「記得隨身帶把雨傘」。"
+  }
+];
+
+// ==================== 5. 測驗即時狀態與學習進度管理 (LocalStorage) ====================
+const STORAGE_KEY = "sf5_l3_interactive_progress";
+
+const quizState = {
+  mastery: {},
+  listening: {},
+  reading: {}
+};
+
+function loadProgress() {
+  const defaultData = {
+    phrasesPracticed: [],
+    mastery: null,
+    listening: null,
+    reading: null,
+    cloze: null
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return saved ? { ...defaultData, ...saved } : defaultData;
+  } catch (e) {
+    return defaultData;
+  }
+}
+
+function saveProgress(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.warn("無法寫入 LocalStorage", e);
+  }
+  updateDashboard();
+}
+
+function updateDashboard() {
+  const p = loadProgress();
+  const grid = document.getElementById("progressGrid");
+  const phraseCount = p.phrasesPracticed.length;
+  const totalPhrases = phrasesData.length;
+
+  const cards = [
+    { label: "🎤 短語與發音熟練", val: `${phraseCount} / ${totalPhrases} 句`, color: "border-sky-500" },
+    { label: "🎯 精熟測驗最高分", val: p.mastery !== null ? `${p.mastery} 分` : "尚未測驗", color: "border-teal-500" },
+    { label: "🎧 聽力測驗最高分", val: p.listening !== null ? `${p.listening} 分` : "尚未測驗", color: "border-cyan-500" },
+    { label: "📖 閱讀測驗最高分", val: p.reading !== null ? `${p.reading} 分` : "尚未測驗", color: "border-amber-500" },
+    { label: "💬 情境克漏字最高分", val: p.cloze !== null ? `${p.cloze} 分` : "尚未測驗", color: "border-emerald-500" }
+  ];
+
+  grid.innerHTML = cards.map(c => `
+    <div class="bg-slate-50 rounded-xl p-3.5 border-l-4 ${c.color} border border-slate-100">
+      <div class="text-xs text-slate-500 font-medium">${c.label}</div>
+      <div class="text-lg sm:text-xl font-bold text-slate-800 mt-1">${c.val}</div>
+    </div>
+  `).join("");
+}
+
+function confirmResetProgress() {
+  localStorage.removeItem(STORAGE_KEY);
+  closeResetModal();
+  renderPhrases();
+  resetQuiz("mastery", masteryData);
+  resetQuiz("listening", listeningData);
+  resetQuiz("reading", readingData);
+  resetCloze();
+  updateDashboard();
+  showToast("已成功清除所有學習紀錄！", "✅");
+}
+
+function exportProgress() {
+  const p = loadProgress();
+  const summary = [
+    "==========================================",
+    "  Super Fun 5 — Lesson 3 學習進度報告",
+    "  單元主題：How's the Weather?",
+    "==========================================",
+    `匯出時間：${new Date().toLocaleString('zh-TW')}`,
+    "",
+    `1. 短語與發音熟練度：${p.phrasesPracticed.length} / ${phrasesData.length} 句`,
+    `2. 精熟測驗最高分：${p.mastery !== null ? p.mastery + ' 分' : '尚未測驗'}`,
+    `3. 聽力測驗最高分：${p.listening !== null ? p.listening + ' 分' : '尚未測驗'}`,
+    `4. 閱讀測驗最高分：${p.reading !== null ? p.reading + ' 分' : '尚未測驗'}`,
+    `5. 生活情境克漏字最高分：${p.cloze !== null ? p.cloze + ' 分' : '尚未測驗'}`,
+    "=========================================="
+  ].join("\n");
+
+  const blob = new Blob([summary], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "SuperFun5_Lesson3_學習紀錄.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("已下載學習進度報告 (.txt)！", "📥");
+}
+
+// ==================== 6. 介面切換與短語卡片渲染 ====================
+function switchTab(tabName, btnEl) {
+  document.querySelectorAll(".module-section").forEach(s => s.classList.add("hidden"));
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.remove("active", "bg-sky-600", "text-white", "border-sky-600", "shadow-sm");
+    b.classList.add("bg-white", "text-slate-700", "border-slate-200");
+  });
+  document.getElementById("sec-" + tabName).classList.remove("hidden");
+  btnEl.classList.add("active", "bg-sky-600", "text-white", "border-sky-600", "shadow-sm");
+  btnEl.classList.remove("bg-white", "text-slate-700", "border-slate-200");
+}
+
+function renderPhrases() {
+  const container = document.getElementById("phraseContainer");
+  const p = loadProgress();
+  container.innerHTML = phrasesData.map((item, idx) => {
+    const isDone = p.phrasesPracticed.includes(idx);
+    const safeText = item.en.replace(/'/g, "\\'");
+    return `
+      <div id="phrase-card-${idx}" class="rounded-xl p-4 border-2 tab-transition flex flex-col justify-between gap-3 ${isDone ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60 hover:border-sky-300'}">
+        <div>
+          <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800">
+            ${item.tag}
+          </span>
+          <div class="text-lg font-bold text-slate-900 mt-2">${item.en}</div>
+          <div class="text-sm text-slate-600 mt-0.5">${item.zh}</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">
+          <button onclick="speakText('${safeText}', 0.95)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs tab-transition">
+            <span>🔊</span> 正常語速 (0.95x)
+          </button>
+          <button onclick="speakText('${safeText}', 0.68)" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-2xs tab-transition">
+            <span>🐢</span> 慢速朗讀 (0.68x)
+          </button>
+          <button id="mic-btn-${idx}" onclick="startSpeechCheck(${idx})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-2xs tab-transition">
+            <span>🎤</span> 口說語音檢核
+          </button>
+          <button id="done-btn-${idx}" onclick="togglePhraseDone(${idx})" class="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border tab-transition ${isDone ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-500 hover:text-emerald-700'}">
+            ${isDone ? '✅ 已熟練' : '⬜ 標記熟練'}
+          </button>
+        </div>
+        <div id="speech-fb-${idx}" class="hidden p-2.5 rounded-lg text-xs sm:text-sm font-medium"></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function togglePhraseDone(idx) {
+  const p = loadProgress();
+  const pos = p.phrasesPracticed.indexOf(idx);
+  if (pos === -1) {
+    p.phrasesPracticed.push(idx);
+    showToast("已手動標記為熟練短語！", "🌟");
+  } else {
+    p.phrasesPracticed.splice(pos, 1);
+  }
+  saveProgress(p);
+  renderPhrases();
+}
+
+// ==================== 7. 選擇題即時檢核引擎 (精熟/聽力/閱讀共用) ====================
+function getDataByPrefix(prefix) {
+  if (prefix === "mastery") return masteryData;
+  if (prefix === "listening") return listeningData;
+  return readingData;
+}
+
+function resetQuiz(prefix, dataList) {
+  quizState[prefix] = {};
+  const liveScoreEl = document.getElementById(`${prefix}-live-score`);
+  if (liveScoreEl) {
+    liveScoreEl.textContent = `目前得分：0 分 (0/${dataList.length})`;
+  }
+  renderQuiz(prefix, dataList);
+}
+
+function renderQuiz(prefix, dataList) {
+  const container = document.getElementById(prefix + "Questions");
+  container.innerHTML = dataList.map((item, idx) => {
+    const safeAudio = item.audio ? item.audio.replace(/'/g, "\\'") : "";
+    const audioHtml = item.audio ? `
+      <div class="flex flex-wrap gap-2 mb-3">
+        <button type="button" onclick="speakText('${safeAudio}', 0.95)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-2xs tab-transition">
+          <span>🔊</span> 播放題目語音 (0.95x)
+        </button>
+        <button type="button" onclick="speakText('${safeAudio}', 0.68)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-2xs tab-transition">
+          <span>🐢</span> 慢速播放 (0.68x)
+        </button>
+      </div>
+    ` : "";
+
+    const optsHtml = item.opts.map((opt, oIdx) => `
+      <label id="${prefix}-label-${idx}-${oIdx}" class="cursor-pointer block">
+        <input type="radio" name="${prefix}-q-${idx}" value="${oIdx}" onchange="handleInstantOption('${prefix}', ${idx}, ${oIdx})" class="sr-only">
+        <div id="${prefix}-optbox-${idx}-${oIdx}" class="px-4 py-3 rounded-xl border-2 border-slate-200 bg-slate-50/70 hover:border-sky-400 hover:bg-sky-50/40 text-slate-700 text-sm sm:text-base font-medium tab-transition flex items-center justify-between">
+          <span>(${String.fromCharCode(65 + oIdx)}) ${opt}</span>
+          <span id="${prefix}-opticon-${idx}-${oIdx}" class="text-base"></span>
+        </div>
+      </label>
+    `).join("");
+
+    return `
+      <div id="${prefix}-block-${idx}" class="p-4 sm:p-5 rounded-xl border-2 border-slate-200 bg-white tab-transition">
+        <div class="font-bold text-slate-800 text-base sm:text-lg mb-3">${item.q}</div>
+        ${audioHtml}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optsHtml}</div>
+        <div id="${prefix}-fb-${idx}" class="hidden mt-3 p-3.5 rounded-xl text-sm sm:text-base font-semibold"></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function handleInstantOption(prefix, qIdx, selectedOptIdx) {
+  if (quizState[prefix][qIdx] !== undefined) return;
+
+  const dataList = getDataByPrefix(prefix);
+  const item = dataList[qIdx];
+  const isCorrect = selectedOptIdx === item.ans;
+
+  quizState[prefix][qIdx] = isCorrect;
+
+  const inputs = document.querySelectorAll(`input[name="${prefix}-q-${qIdx}"]`);
+  inputs.forEach((inp, oIdx) => {
+    inp.disabled = true;
+    const lbl = document.getElementById(`${prefix}-label-${qIdx}-${oIdx}`);
+    const box = document.getElementById(`${prefix}-optbox-${qIdx}-${oIdx}`);
+    const icon = document.getElementById(`${prefix}-opticon-${qIdx}-${oIdx}`);
+
+    lbl.classList.remove("cursor-pointer");
+    lbl.classList.add("cursor-default");
+    box.classList.remove("hover:border-sky-400", "hover:bg-sky-50/40");
+
+    if (oIdx === item.ans) {
+      box.classList.remove("border-slate-200", "bg-slate-50/70", "text-slate-700");
+      box.classList.add("border-emerald-500", "bg-emerald-100/80", "text-emerald-900", "font-bold");
+      icon.textContent = "✅";
+    } else if (oIdx === selectedOptIdx && !isCorrect) {
+      box.classList.remove("border-slate-200", "bg-slate-50/70", "text-slate-700");
+      box.classList.add("border-rose-500", "bg-rose-100/80", "text-rose-900", "font-bold");
+      icon.textContent = "❌";
+    } else {
+      box.classList.add("opacity-60");
+    }
+  });
+
+  const block = document.getElementById(`${prefix}-block-${qIdx}`);
+  const fb = document.getElementById(`${prefix}-fb-${qIdx}`);
+  block.classList.remove("border-slate-200");
+  fb.classList.remove("hidden");
+
+  if (isCorrect) {
+    block.classList.add("border-emerald-500", "bg-emerald-50/30");
+    fb.classList.add("bg-emerald-100", "text-emerald-900", "border", "border-emerald-200");
+    fb.innerHTML = `✅ <strong>答對了！</strong> ${item.exp}`;
+  } else {
+    block.classList.add("border-rose-400", "bg-rose-50/30");
+    fb.classList.add("bg-rose-100", "text-rose-900", "border", "border-rose-200");
+    fb.innerHTML = `❌ <strong>答錯了！</strong> 正確答案是 (${String.fromCharCode(65 + item.ans)}) <u>${item.opts[item.ans]}</u>。解析：${item.exp}`;
+  }
+
+  const answeredKeys = Object.keys(quizState[prefix]);
+  const correctCount = answeredKeys.filter(k => quizState[prefix][k] === true).length;
+  const currentScore = Math.round((correctCount / dataList.length) * 100);
+
+  const liveScoreEl = document.getElementById(`${prefix}-live-score`);
+  if (liveScoreEl) {
+    liveScoreEl.textContent = `目前得分：${currentScore} 分 (${correctCount}/${dataList.length})`;
+  }
+
+  const p = loadProgress();
+  if (p[prefix] === null || currentScore > p[prefix]) {
+    p[prefix] = currentScore;
+    saveProgress(p);
+  }
+
+  if (answeredKeys.length === dataList.length) {
+    showToast(`本大題全部完成！最終得分：${currentScore} 分`, "🎉");
+  }
+}
+
+// ==================== 8. 生活情境克漏字即時檢核引擎 ====================
+function checkClozeItem(idx) {
+  const sel = document.getElementById("cloze-" + idx);
+  const val = sel.value;
+  const fbList = document.getElementById("clozeFeedbackList");
+  const fbId = `cloze-fb-item-${idx}`;
+  let fbItem = document.getElementById(fbId);
+
+  sel.classList.remove(
+    "border-sky-400", "bg-white", "text-sky-800",
+    "border-emerald-500", "bg-emerald-50", "text-emerald-800",
+    "border-rose-500", "bg-rose-50", "text-rose-800"
+  );
+
+  if (!val) {
+    sel.classList.add("border-sky-400", "bg-white", "text-sky-800");
+    if (fbItem) fbItem.remove();
+    updateClozeScore();
+    return;
+  }
+
+  const item = clozeData[idx];
+  const isCorrect = val === item.ans;
+
+  if (!fbItem) {
+    fbItem = document.createElement("div");
+    fbItem.id = fbId;
+    fbItem.dataset.idx = idx;
+    fbList.appendChild(fbItem);
+    const sorted = Array.from(fbList.children).sort((a, b) => Number(a.dataset.idx) - Number(b.dataset.idx));
+    sorted.forEach(el => fbList.appendChild(el));
+  }
+
+  if (isCorrect) {
+    sel.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+    fbItem.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm sm:text-base font-medium";
+    fbItem.innerHTML = `✅ <strong>第 (${idx + 1}) 格答對了！</strong> ${item.exp}`;
+  } else {
+    sel.classList.add("border-rose-500", "bg-rose-50", "text-rose-800");
+    fbItem.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm sm:text-base font-medium";
+    fbItem.innerHTML = `❌ <strong>第 (${idx + 1}) 格不正確（你選了 ${val}）。</strong> ${item.exp}`;
+  }
+
+  updateClozeScore();
+}
+
+function updateClozeScore() {
+  let correctCount = 0;
+  let answeredCount = 0;
+
+  clozeData.forEach((item, idx) => {
+    const sel = document.getElementById("cloze-" + idx);
+    if (sel.value !== "") {
+      answeredCount++;
+      if (sel.value === item.ans) correctCount++;
+    }
+  });
+
+  const score = Math.round((correctCount / clozeData.length) * 100);
+  const liveScoreEl = document.getElementById("cloze-live-score");
+  if (liveScoreEl) {
+    liveScoreEl.textContent = `目前得分：${score} 分 (${correctCount}/${clozeData.length})`;
+  }
+
+  const p = loadProgress();
+  if (p.cloze === null || score > p.cloze) {
+    p.cloze = score;
+    saveProgress(p);
+  }
+
+  if (answeredCount === clozeData.length && correctCount === clozeData.length) {
+    showToast("太厲害了！情境克漏字 6 格全對 100 分！", "🏆");
+  }
+}
+
+function resetCloze() {
+  clozeData.forEach((_, idx) => {
+    const sel = document.getElementById("cloze-" + idx);
+    sel.value = "";
+    sel.classList.remove(
+      "border-emerald-500", "bg-emerald-50", "text-emerald-800",
+      "border-rose-500", "bg-rose-50", "text-rose-800"
+    );
+    sel.classList.add("border-sky-400", "bg-white", "text-sky-800");
+  });
+  document.getElementById("clozeFeedbackList").innerHTML = "";
+  const liveScoreEl = document.getElementById("cloze-live-score");
+  if (liveScoreEl) {
+    liveScoreEl.textContent = `目前得分：0 分 (0/${clozeData.length})`;
+  }
+}
+
+function speakClozeFull(rate = 0.95) {
+  const fullText = "Good morning, Leo! What day is today? It's Wednesday. Let's go to the park! Wait! How's the weather today? Look outside! It's rainy and cool. We can't play outside. Is it cold? No, it isn't. It's just cool. Remember to bring an umbrella with you!";
+  speakText(fullText, rate);
+}
+
+// ==================== 9. 初始化應用程式 ====================
+window.addEventListener("DOMContentLoaded", () => {
+  if (!SpeechRecognitionAPI) {
+    const notice = document.getElementById("speechSupportNotice");
+    if (notice) notice.classList.remove("hidden");
+  }
+  document.getElementById("readingPassageDisplay").textContent = readingPassageText;
+  renderPhrases();
+  renderQuiz("mastery", masteryData);
+  renderQuiz("listening", listeningData);
+  renderQuiz("reading", readingData);
+  updateDashboard();
+});
+</script>
+</body>
+</html>
